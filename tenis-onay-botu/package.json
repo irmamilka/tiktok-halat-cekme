@@ -1,0 +1,16 @@
+{
+  "name": "tenis-onay-botu",
+  "version": "1.0.0",
+  "description": "@tiebreak.tr icin WhatsApp uzerinden icerik onay ve revizyon botu",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^4.21.2",
+    "twilio": "^5.4.0"
+  }
+}

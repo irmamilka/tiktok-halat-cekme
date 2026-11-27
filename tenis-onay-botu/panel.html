@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@tiebreak.tr Onay Paneli</title>
+<style>
+  :root { --bg:#f6f7f2; --card:#fff; --ink:#1d2a1f; --muted:#6b756c; --accent:#2f6b3a; --ball:#d7e34a; --line:#dde2d8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141a15; --card:#1d251e; --ink:#e8efe6; --muted:#9aa79b; --accent:#7fc48b; --line:#2c372d; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h1 span { background:var(--ball); color:#1d2a1f; padding:0 6px; border-radius:4px; }
+  p.sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  textarea { min-height:90px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; margin-top:12px; }
+  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; } .row > * { flex:1 1 160px; }
+  .badge { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); }
+  .bekliyor { color:#b7791f; } .onaylandi { color:var(--accent); } .iptal { color:var(--muted); text-decoration:line-through; }
+  pre { white-space:pre-wrap; font:inherit; margin:8px 0; }
+  .meta { color:var(--muted); font-size:13px; }
+  #msg { min-height:20px; color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>@tiebreak.tr</span> onay paneli</h1>
+  <p class="sub">Taslak ekle ya da ürettir; WhatsApp'ına onay için gelir. Onaylananları buradan kopyalayıp paylaş.</p>
+
+  <div class="card">
+    <strong>Claude'a taslak ürettir</strong>
+    <div class="row">
+      <div><label>Tür</label><select id="uTur"><option value="caps">Caps</option><option value="story">Story</option><option value="gonderi">Gönderi</option><option value="yorum">Yorum</option></select></div>
+      <div><label>Konu (isteğe bağlı)</label><input id="uKonu" placeholder="ör. Avustralya Açık'a geri sayım"></div>
+    </div>
+    <button onclick="uret()">Üret ve WhatsApp'a gönder</button>
+  </div>
+
+  <div class="card">
+    <strong>Kendi taslağını ekle</strong>
+    <div class="row">
+      <div><label>Tür</label><select id="tTur"><option value="caps">Caps</option><option value="story">Story</option><option value="gonderi">Gönderi</option><option value="yorum">Yorum</option></select></div>
+      <div><label>Görsel URL (isteğe bağlı, herkese açık link)</label><input id="tGorsel"></div>
+    </div>
+    <label>Metin</label><textarea id="tMetin"></textarea>
+    <div class="row">
+      <div><label>Hashtagler</label><input id="tHash"></div>
+      <div><label>Kaynak</label><input id="tKaynak"></div>
+    </div>
+    <button onclick="ekle()">Ekle ve WhatsApp'a gönder</button>
+  </div>
+
+  <div id="msg"></div>
+  <h2 style="font-size:17px">Taslaklar</h2>
+  <div id="liste">Yükleniyor…</div>
+</main>
+<script>
+const DURUM = { bekliyor:"Onay bekliyor", onaylandi:"Onaylandı", iptal:"İptal" };
+const msg = (t) => { document.getElementById("msg").textContent = t; };
+async function post(url, body) {
+  const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.hata || r.statusText);
+  return j;
+}
+async function uret() {
+  msg("Üretiliyor…");
+  try { const j = await post("/api/uret", { tur: uTur.value, konu: uKonu.value }); msg(`Taslak #${j.id} WhatsApp'a gönderildi.`); yukle(); }
+  catch (e) { msg("Hata: " + e.message); }
+}
+async function ekle() {
+  if (!tMetin.value.trim()) return msg("Metin boş olamaz.");
+  try {
+    const j = await post("/api/taslak", { tur: tTur.value, metin: tMetin.value, hashtagler: tHash.value, gorselUrl: tGorsel.value, kaynak: tKaynak.value });
+    msg(`Taslak #${j.id} WhatsApp'a gönderildi.`); tMetin.value = ""; yukle();
+  } catch (e) { msg("Hata: " + e.message); }
+}
+function esc(s) { return (s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+async function yukle() {
+  const r = await fetch("/api/taslaklar"); const list = await r.json(); window.TASLAK = list;
+  const el = document.getElementById("liste");
+  if (!list.length) { el.textContent = "Henüz taslak yok."; return; }
+  el.innerHTML = list.map(d => `
+    <div class="card">
+      <div class="row" style="align-items:center"><strong>#${d.id} · ${esc(d.tur)}</strong>
+        <span style="flex:0 0 auto" class="badge ${d.durum}">${DURUM[d.durum] || d.durum}</span></div>
+      <pre>${esc(d.metin)}</pre>
+      ${d.hashtagler ? `<div class="meta">${esc(d.hashtagler)}</div>` : ""}
+      ${d.gorselFikri ? `<div class="meta">Görsel: ${esc(d.gorselFikri)}</div>` : ""}
+      <div class="meta">Sürüm ${d.versions.length}</div>
+      ${d.durum === "onaylandi" ? `<button class="ghost" onclick="kopyala(${d.id})">Metni kopyala</button>` : ""}
+    </div>`).join("");
+}
+function kopyala(id) { const d = TASLAK.find(x => x.id === id); const t = d.metin + (d.hashtagler ? "\n\n" + d.hashtagler : ""); navigator.clipboard.writeText(t).then(() => msg("Kopyalandı, Instagram'a yapıştırabilirsin.")); }
+yukle();
+</script>
+</body>
+</html>
