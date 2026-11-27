@@ -11,7 +11,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const {
   TWILIO_ACCOUNT_SID,
   TWILIO_AUTH_TOKEN,
-  TWILIO_WHATSAPP_FROM = "whatsapp:+14155238886",
+  TWILIO_WHATSAPP_FROM = "whatsapp:+17372508034",
   OWNER_WHATSAPP, // ornek: whatsapp:+905xxxxxxxxx
   ANTHROPIC_API_KEY,
   PANEL_PASSWORD,

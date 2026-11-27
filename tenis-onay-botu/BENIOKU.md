@@ -23,10 +23,10 @@ Bot yalnızca `OWNER_WHATSAPP` numarasından gelen mesajlara cevap verir.
 
 ### 1. Twilio WhatsApp Sandbox
 1. [Twilio Console](https://console.twilio.com) → **Messaging → Try it out → Send a WhatsApp message**.
-2. Sayfada yazan `join xxx-yyy` mesajını telefonundan **+1 415 523 8886** numarasına WhatsApp ile gönder.
+2. Sayfada yazan mesajı (şu an `join twilio-trial`) telefonundan sayfadaki numaraya (şu an **+1 737 250 8034**) WhatsApp ile gönder.
 3. Console ana sayfasından **Account SID** ve **Auth Token** değerlerini bir kenara not et. Bunları kimseyle paylaşma, sohbete de yapıştırma.
 
-Not: Sandbox ücretsizdir ama 72 saat mesajlaşmazsan bağlantı düşer; tekrar `join xxx-yyy` atman yeter. Kalıcı kullanım için ileride Twilio'da kendi WhatsApp numaranı (Meta onaylı gönderici) alabilirsin.
+Not: Sandbox ücretsizdir ama 72 saat mesajlaşmazsan bağlantı düşer; aynı `join` mesajını tekrar atman yeter. Kalıcı kullanım için ileride Twilio'da kendi WhatsApp numaranı (Meta onaylı gönderici) alabilirsin.
 
 ### 2. Anthropic API anahtarı
 [console.anthropic.com](https://console.anthropic.com) → **API Keys** → yeni anahtar oluştur, birkaç dolar kredi yükle. Her taslak/revizyon birkaç sent tutar.
@@ -41,7 +41,7 @@ Not: Sandbox ücretsizdir ama 72 saat mesajlaşmazsan bağlantı düşer; tekrar
 | --- | --- |
 | `TWILIO_ACCOUNT_SID` | Twilio'daki Account SID |
 | `TWILIO_AUTH_TOKEN` | Twilio'daki Auth Token |
-| `TWILIO_WHATSAPP_FROM` | `whatsapp:+14155238886` |
+| `TWILIO_WHATSAPP_FROM` | `whatsapp:+17372508034` (Twilio sayfasındaki sandbox numarası, boşluksuz) |
 | `OWNER_WHATSAPP` | `whatsapp:+905XXXXXXXXX` (kendi numaran, başında ülke kodu) |
 | `ANTHROPIC_API_KEY` | Anthropic anahtarın |
 | `PANEL_PASSWORD` | Panel için kendi seçtiğin bir şifre |
@@ -50,8 +50,9 @@ Not: Sandbox ücretsizdir ama 72 saat mesajlaşmazsan bağlantı düşer; tekrar
 5. Deploy bitince adresi tarayıcıda aç; "tenis-onay-botu çalışıyor" yazmalı.
 
 ### 4. Twilio'yu bota bağlama
-Twilio Console → **Messaging → Try it out → Send a WhatsApp message → Sandbox settings**:
+Twilio Console'da aynı WhatsApp sayfasında **Sandbox settings** (yeni arayüzde sayfanın altındaki ayarlar veya "Configure" bölümü):
 **When a message comes in:** `https://<render-adresin>/whatsapp` · Method: **POST** → Save.
+Bu alanı bulamazsan ekran görüntüsü at, birlikte bulalım.
 
 ### 5. Deneme
 WhatsApp'tan sandbox numarasına `yardım` yaz. Komut listesi gelirse hazırsın. Sonra `yeni caps` yaz.
