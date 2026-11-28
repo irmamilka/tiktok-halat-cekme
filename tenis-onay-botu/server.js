@@ -45,7 +45,15 @@ function targetDraft(id) {
 }
 
 // ---------- WhatsApp ----------
-const tw = TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN ? twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN) : null;
+let tw = null;
+try {
+  if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN) tw = twilio(TWILIO_ACCOUNT_SID.trim(), TWILIO_AUTH_TOKEN.trim());
+} catch (e) {
+  console.error(
+    "TWILIO AYARI HATALI: TWILIO_ACCOUNT_SID 'AC' ile baslamali (Twilio Console ana sayfasindaki Account SID). " +
+      "API Key SID (SK...) kullanilmaz. Hata: " + e.message
+  );
+}
 
 async function sendWhatsApp(body, mediaUrl) {
   const chunks = [];
